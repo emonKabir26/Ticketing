@@ -1,26 +1,20 @@
-import express from 'express'
-import 'express-async-errors'
-//import {json} from 'body-parser'
-import { currentUserRouter } from './router/current-user';
-import { signInRouter } from './router/signin';
-import { signOutRouter } from './router/signout';
-import { signupRouter } from './router/signup';
-import { errorHandler } from './middleware/error-handler';
-import { notFoundError } from './error/not-found-error';
-const app = express();
-app.use(express.urlencoded({ extended: false }));
-app.use(express.json());
+import mongoose from "mongoose";
 
-app.use(currentUserRouter)
-app.use(signInRouter)
-app.use(signOutRouter)
-app.use(signupRouter)
+import { app } from "./app";
 
-app.all("*", async()=>{
-    throw new notFoundError()
-})
-app.use(errorHandler)
+const startDB = async () => {
+  if (!process.env.JWT_KEY) throw new Error("JWT_KEY must required");
+  if (!process.env.MONGO_URI) throw new Error("MONGO_URI must required");
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
 
-app.listen(3003,()=>{
-    console.log('Listening to port 3003!!!')
-})
+    console.log("Connecting to Mongo...");
+  } catch (error) {
+    console.error(error);
+  }
+};
+app.listen(3003, () => {
+  console.log("Listening to port 3003!!!");
+});
+
+startDB();
